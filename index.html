@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10100f">
+  <meta name="description" content="Find your next favorite anime. Explore popular series, discover new genres, and save picks to your AnimeHub watchlist.">
+  <title>AnimeHub — Find your next favorite</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10100f;
+      --panel: #191918;
+      --panel-raised: #20201e;
+      --text: #f5f3ef;
+      --muted: #a4a19a;
+      --subtle: #716e68;
+      --orange: #ff6b22;
+      --orange-bright: #ff8a45;
+      --line: rgba(255,255,255,.09);
+      --radius: 16px;
+      --content: 1360px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+    body { margin: 0; min-width: 320px; background: var(--bg); color: var(--text); }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    .shell { width: min(var(--content), calc(100% - 72px)); margin-inline: auto; }
+    .topbar { position: sticky; z-index: 20; top: 0; background: rgba(16,16,15,.88); border-bottom: 1px solid rgba(255,255,255,.055); backdrop-filter: blur(18px); }
+    .nav { min-height: 76px; display: flex; align-items: center; gap: 42px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 850; letter-spacing: -.8px; white-space: nowrap; }
+    .brand-mark { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; color: #14110f; background: var(--orange); }
+    .brand-mark svg { width: 17px; height: 17px; }
+    .brand span:last-child em { color: var(--orange); font-style: normal; }
+    .nav-links { display: flex; align-items: center; gap: 28px; margin: 0; padding: 0; list-style: none; }
+    .nav-links a { color: #c4c0b9; font-size: 13px; font-weight: 600; transition: color .2s; }
+    .nav-links a:hover, .nav-links a.active { color: #fff; }
+    .nav-tools { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+    .search-wrap { position: relative; width: clamp(180px, 23vw, 290px); }
+    .search-wrap svg { position: absolute; width: 17px; left: 13px; top: 50%; transform: translateY(-50%); color: var(--subtle); pointer-events: none; }
+    .search-wrap input { width: 100%; height: 40px; padding: 0 14px 0 39px; color: var(--text); background: #1d1d1b; border: 1px solid var(--line); border-radius: 11px; outline: 0; font-size: 12px; transition: border-color .2s, background .2s; }
+    .search-wrap input:focus { background: #222220; border-color: rgba(255,107,34,.55); }
+    .search-wrap input::placeholder { color: #89867f; }
+    .icon-button { width: 40px; height: 40px; display: grid; position: relative; place-items: center; border: 1px solid var(--line); border-radius: 11px; background: #1d1d1b; cursor: pointer; transition: .2s; }
+    .icon-button:hover { border-color: rgba(255,107,34,.55); color: var(--orange-bright); }
+    .icon-button svg { width: 17px; height: 17px; }
+    .fav-count { position: absolute; right: -4px; top: -5px; min-width: 16px; height: 16px; padding: 0 4px; display: grid; place-items: center; color: #16120f; background: var(--orange); border-radius: 99px; font-size: 9px; font-weight: 800; }
+    .menu-button { display: none; }
+    .hero { min-height: 550px; position: relative; display: flex; align-items: center; overflow: hidden; background: #1c1916; }
+    .hero-art { position: absolute; inset: 0; overflow: hidden; }
+    .hero-art::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, #10100f 0%, rgba(16,16,15,.94) 27%, rgba(16,16,15,.65) 54%, rgba(16,16,15,.1) 100%), linear-gradient(0deg, #10100f 0%, transparent 36%, rgba(16,16,15,.1) 100%); }
+    .hero-art .anime-image-frame { opacity:.76; }
+    .hero-art .anime-image { object-position:center 35%; }
+    .hero-art-fallback { position:absolute; inset:0; background:radial-gradient(ellipse at 75% 45%, #733b1d 0%, #38251b 24%, #1a1714 60%, #10100f 100%); }
+    .hero-copy { position: relative; z-index: 2; width: min(660px, 68%); padding: 76px 0 88px; }
+    .hero-controls { position:absolute; z-index:3; left:50%; bottom:22px; display:flex; align-items:center; justify-content:flex-end; gap:9px; transform:translateX(-50%); }
+    .hero-arrow { width:34px; height:34px; display:grid; place-items:center; color:#f4f0e9; background:rgba(20,19,17,.72); border:1px solid rgba(255,255,255,.2); border-radius:50%; cursor:pointer; backdrop-filter:blur(8px); transition:background .18s,border-color .18s,transform .18s; }
+    .hero-arrow:hover { background:var(--orange); border-color:var(--orange); color:#17110e; transform:scale(1.06); }
+    .hero-arrow svg { width:15px; height:15px; }
+    .hero-indicators { display:flex; align-items:center; gap:6px; }
+    .hero-indicator { width:7px; height:7px; padding:0; background:rgba(255,255,255,.42); border:0; border-radius:99px; cursor:pointer; transition:width .2s,background .2s; }
+    .hero-indicator[aria-current="true"] { width:20px; background:var(--orange-bright); }
+    .hero-count { min-width:36px; color:#e4e0da; font-size:10px; font-weight:750; font-variant-numeric:tabular-nums; text-align:center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--orange-bright); font-size: 10px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 19px; height: 2px; background: var(--orange); }
+    .hero h1 { margin: 20px 0 13px; max-width: 650px; font-size: clamp(40px, 6vw, 72px); line-height: .99; letter-spacing: -3.4px; font-weight: 850; }
+    .hero-meta { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; color: #d3d0c9; font-size: 12px; }
+    .hero-meta .dot { width: 3px; height: 3px; border-radius: 50%; background: #77736d; }
+    .rating { display: inline-flex; align-items: center; gap: 5px; color: #f3c879; font-weight: 750; }
+    .rating svg { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+    .hero-copy > p { max-width: 530px; margin: 20px 0 25px; color: #c4c0b9; font-size: 14px; line-height: 1.8; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 27px; }
+    .tag { padding: 6px 10px; color: #dedbd5; background: rgba(255,255,255,.075); border: 1px solid rgba(255,255,255,.1); border-radius: 99px; font-size: 10px; font-weight: 650; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .button { min-height: 43px; padding: 0 17px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid transparent; border-radius: 10px; font-size: 12px; font-weight: 750; cursor: pointer; transition: transform .18s, background .18s, border-color .18s; }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { background: var(--orange); color: #1a100b; }
+    .button-primary:hover { background: #ff8240; }
+    .button-secondary { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.12); }
+    .button-secondary:hover { background: rgba(255,255,255,.15); }
+    .button svg { width: 15px; height: 15px; }
+    .sections { padding-top: 22px; padding-bottom: 84px; }
+    .section { margin-top: 58px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 21px; }
+    .section-kicker { display: block; margin-bottom: 6px; color: var(--orange); font-size: 9px; font-weight: 850; letter-spacing: 1.7px; text-transform: uppercase; }
+    .section h2 { margin: 0; font-size: clamp(21px, 2.4vw, 27px); line-height: 1.1; letter-spacing: -.85px; }
+    .section-subtitle { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+    .text-link { display: inline-flex; align-items: center; gap: 5px; color: #e4e0da; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .text-link:hover { color: var(--orange-bright); }
+    .text-link svg { width: 14px; height: 14px; }
+    .genre-list { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 9px; scrollbar-width: none; }
+    .genre-list::-webkit-scrollbar { display: none; }
+    .genre-chip { flex: 0 0 auto; min-height: 35px; padding: 0 14px; color: #c2beb6; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; font-size: 10px; font-weight: 650; cursor: pointer; transition: .2s; }
+    .genre-chip:hover, .genre-chip.selected { color: #fff; background: rgba(255,107,34,.15); border-color: rgba(255,107,34,.55); }
+    .catalog-controls { display: flex; align-items: center; gap: 9px; }
+    .catalog-controls label { color: var(--muted); font-size: 10px; }
+    .catalog-controls select { min-height: 35px; padding: 0 29px 0 10px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 9px; outline: 0; font-size: 10px; }
+    .anime-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 25px 16px; }
+    .anime-card { min-width: 0; cursor: pointer; animation: rise .35s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    .poster { position: relative; overflow: hidden; aspect-ratio: 2/2.83; border: 1px solid rgba(255,255,255,.075); border-radius: 13px; background: linear-gradient(145deg,#3b2119,#191816 70%); }
+    .anime-image-frame { position:absolute; inset:0; display:block; overflow:hidden; background:#1b1917; }
+    .anime-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .24s,transform .45s cubic-bezier(.2,.7,.2,1); }
+    .anime-image-frame.is-loaded .anime-image, .anime-image-frame.is-placeholder .anime-image { opacity:1; }
+    .anime-image-frame.is-placeholder .anime-image { object-fit:cover; }
+    .anime-image-spinner { position:absolute; z-index:1; left:50%; top:50%; width:18px; height:18px; margin:-9px; border:2px solid rgba(255,255,255,.2); border-top-color:var(--orange-bright); border-radius:50%; animation:spin .7s linear infinite; }
+    .anime-image-frame:not(.is-loading) .anime-image-spinner { display:none; }
+    .poster .anime-image { transition:opacity .24s,transform .45s cubic-bezier(.2,.7,.2,1); }
+    .anime-card:hover .poster .anime-image { transform: scale(1.055); }
+    .poster-badge { position: absolute; left: 9px; top: 9px; z-index: 2; padding: 5px 7px; color: #fff; background: rgba(15,14,13,.75); border: 1px solid rgba(255,255,255,.12); border-radius: 6px; font-size: 9px; font-weight: 750; backdrop-filter: blur(8px); }
+    .favorite-toggle { position: absolute; z-index: 3; right: 9px; top: 9px; width: 31px; height: 31px; display: grid; place-items: center; color: #fff; background: rgba(15,14,13,.67); border: 1px solid rgba(255,255,255,.15); border-radius: 9px; cursor: pointer; backdrop-filter: blur(8px); transition: .18s; }
+    .favorite-toggle:hover, .favorite-toggle.is-favorite { color: #ff7955; background: rgba(29,20,17,.92); }
+    .favorite-toggle svg { width: 15px; height: 15px; }
+    .favorite-toggle.is-favorite svg { fill: currentColor; }
+    .card-info { padding: 11px 1px 0; }
+    .card-title-row { display: flex; align-items: start; justify-content: space-between; gap: 7px; }
+    .card-title { display: -webkit-box; overflow: hidden; color: #f0eee9; font-size: 12px; line-height: 1.45; font-weight: 730; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+    .card-rating { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; color: #efc875; font-size: 10px; font-weight: 750; }
+    .card-rating svg { width: 11px; height: 11px; fill: currentColor; stroke: none; }
+    .card-meta { margin-top: 5px; display: flex; align-items: center; gap: 6px; color: #908d86; font-size: 10px; }
+    .card-meta .sep { width: 2px; height: 2px; background: #77736d; border-radius: 50%; }
+    .card-description { display: -webkit-box; overflow: hidden; margin: 7px 0 0; color: #a6a29a; font-size: 10px; line-height: 1.6; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .ranked-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 14px; }
+    .ranked-card { min-height: 122px; display:flex; align-items:center; gap:13px; padding:10px; background:var(--panel); border:1px solid rgba(255,255,255,.06); border-radius:13px; cursor:pointer; transition:.2s; }
+    .ranked-card:hover { background:var(--panel-raised); border-color:rgba(255,107,34,.25); transform:translateY(-3px); }
+    .ranked-card .poster { width:68px; flex:0 0 68px; aspect-ratio:2/2.75; border-radius:8px; }
+    .rank-num { position:absolute; left:6px; top:6px; z-index:2; color:#fff; font-size:10px; font-weight:850; text-shadow:0 1px 4px #000; }
+    .ranked-info { min-width:0; }
+    .ranked-info strong { display:-webkit-box; overflow:hidden; font-size:11px; line-height:1.45; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+    .ranked-info .card-rating { margin-top:7px; }
+    .ranked-info small { display:block; margin-top:6px; color:var(--muted); font-size:9px; }
+    .skeleton { min-height: 235px; border-radius: 13px; background: linear-gradient(100deg,#191918 25%,#242321 42%,#191918 60%); background-size:200% 100%; animation: shimmer 1.3s infinite; }
+    @keyframes shimmer { to { background-position-x:-200%; } }
+    .empty-state { grid-column:1/-1; padding:45px 20px; text-align:center; color:var(--muted); background:var(--panel); border:1px solid var(--line); border-radius:14px; }
+    .empty-state strong { display:block; margin-bottom:7px; color:var(--text); font-size:15px; }
+    .api-notice { display:none; align-items:center; justify-content:space-between; gap:16px; margin:20px 0 -24px; padding:12px 15px; color:#e4cda9; background:rgba(162,105,38,.11); border:1px solid rgba(219,153,67,.2); border-radius:10px; font-size:11px; }
+    .api-notice.visible { display:flex; }
+    .api-notice button { color:var(--orange-bright); background:none; border:0; font-size:11px; font-weight:750; cursor:pointer; white-space:nowrap; }
+    .api-notice.loading::before { content:""; width:12px; height:12px; flex:0 0 12px; border:2px solid rgba(255,138,69,.3); border-top-color:var(--orange-bright); border-radius:50%; animation:spin .7s linear infinite; }
+    .api-notice.loading button { display:none; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .page { display:none; min-height:65vh; }
+    .page.active { display:block; }
+    .home-page[hidden], .page[hidden] { display:none !important; }
+    .detail-hero { position:relative; min-height:400px; display:flex; align-items:end; overflow:hidden; padding:55px 0 41px; background:#1b1815; }
+    .detail-bg { position:absolute; inset:0; }
+    .detail-bg::after { content:""; position:absolute; inset:0; background:linear-gradient(0deg,#10100f 0%,rgba(16,16,15,.83) 30%,rgba(16,16,15,.3) 100%),linear-gradient(90deg,rgba(16,16,15,.82),transparent 90%); }
+    .detail-bg .anime-image-frame { opacity:.55; }
+    .detail-layout { position:relative; z-index:1; display:grid; grid-template-columns:180px 1fr; align-items:end; gap:30px; }
+    .detail-poster { position:relative; overflow:hidden; aspect-ratio:2/2.83; border:1px solid rgba(255,255,255,.16); border-radius:13px; box-shadow:0 12px 45px rgba(0,0,0,.35); }
+    .detail-poster .anime-image-frame { border-radius:inherit; }
+    .detail-copy h1 { margin:12px 0 9px; font-size:clamp(30px,5vw,55px); line-height:1.02; letter-spacing:-2px; }
+    .detail-alt { color:#b5b1aa; font-size:12px; }
+    .detail-copy .tag-row { margin:16px 0 21px; }
+    .detail-body { display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:48px; padding-top:10px; }
+    .detail-body h2 { margin:22px 0 11px; font-size:19px; }
+    .synopsis { max-width:770px; color:#c0bcb5; font-size:13px; line-height:1.9; white-space:pre-line; }
+    .facts { align-self:start; margin-top:25px; padding:18px; background:var(--panel); border:1px solid var(--line); border-radius:13px; }
+    .fact { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); font-size:11px; }
+    .fact:last-child { border:0; }
+    .fact span { color:var(--muted); }
+    .fact strong { text-align:right; font-weight:650; }
+    .back-link { display:inline-flex; align-items:center; gap:7px; margin:25px 0 2px; color:#d5d1ca; font-size:11px; font-weight:700; cursor:pointer; }
+    .back-link:hover { color:var(--orange-bright); }
+    .back-link svg { width:14px; transform:rotate(180deg); }
+    .page-heading { padding-top:54px; }
+    .page-heading .eyebrow { margin-bottom:10px; }
+    .page-heading h1 { margin:0; font-size:clamp(32px,5vw,52px); letter-spacing:-2px; }
+    .page-heading p { max-width:550px; margin:11px 0 27px; color:var(--muted); font-size:13px; line-height:1.7; }
+    .toast { position:fixed; z-index:40; left:50%; bottom:22px; padding:11px 16px; color:#fff; background:#272522; border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 26px #0006; font-size:11px; opacity:0; transform:translate(-50%,12px); transition:.23s; pointer-events:none; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    footer { border-top:1px solid var(--line); padding:24px 0 30px; color:#89857e; font-size:10px; }
+    .footer-row { display:flex; justify-content:space-between; align-items:center; gap:20px; }
+    .footer-row strong { color:#d6d2cc; }
+    .crunchy-note { max-width:520px; text-align:right; line-height:1.6; }
+    @media (max-width: 1000px) {
+      .shell { width:min(var(--content),calc(100% - 48px)); }
+      .nav { gap:25px; }
+      .nav-links { gap:18px; }
+      .anime-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+      .ranked-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    }
+    @media (max-width: 720px) {
+      .shell { width:calc(100% - 36px); }
+      .nav { min-height:66px; gap:14px; }
+      .brand { font-size:17px; }
+      .nav-links { display:none; position:absolute; top:65px; left:0; right:0; padding:14px 20px 18px; flex-direction:column; align-items:stretch; gap:0; background:#171716; border-bottom:1px solid var(--line); }
+      .nav-links.open { display:flex; }
+      .nav-links a { display:block; padding:12px 5px; }
+      .nav-tools { gap:8px; }
+      .search-wrap { width:min(38vw,210px); }
+      .search-wrap input { height:38px; font-size:11px; }
+      .icon-button { width:38px; height:38px; }
+      .menu-button { display:grid; }
+      .hero { min-height:510px; align-items:end; }
+      .hero-art::before { background:linear-gradient(0deg,#10100f 0%,rgba(16,16,15,.88) 35%,rgba(16,16,15,.19) 100%),linear-gradient(90deg,rgba(16,16,15,.3),transparent); }
+      .hero-art .anime-image { object-position:60% center; }
+      .hero-copy { width:100%; padding:185px 0 43px; }
+      .hero-controls { bottom:20px; justify-content:center; }
+      .hero h1 { font-size:clamp(40px,10vw,62px); letter-spacing:-2px; }
+      .hero-copy > p { max-width:510px; font-size:12px; }
+      .section { margin-top:44px; }
+      .anime-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px 11px; }
+      .ranked-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+      .ranked-card { min-height:103px; gap:10px; padding:8px; }
+      .ranked-card .poster { width:55px; flex-basis:55px; }
+      .detail-hero { min-height:355px; padding-bottom:28px; }
+      .detail-layout { grid-template-columns:115px 1fr; gap:17px; }
+      .detail-copy h1 { font-size:clamp(25px,6.5vw,39px); letter-spacing:-1.3px; }
+      .detail-body { grid-template-columns:1fr; gap:8px; }
+      .facts { grid-row:1; margin-top:24px; }
+      .footer-row { align-items:flex-start; flex-direction:column; }
+      .crunchy-note { text-align:left; }
+    }
+    @media (max-width: 430px) {
+      .shell { width:calc(100% - 28px); }
+      .brand { gap:7px; font-size:15px; }
+      .brand-mark { width:28px;height:28px; }
+      .nav { gap:8px; }
+      .nav-tools { gap:6px; }
+      .search-wrap { width:35vw; }
+      .search-wrap input { padding-left:33px; }
+      .search-wrap svg { left:10px; }
+      .anime-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:19px 12px; }
+      .poster { border-radius:11px; }
+      .card-title { font-size:11px; }
+      .section-head { align-items:flex-start; }
+      .catalog-controls { gap:5px; }
+      .catalog-controls label { display:none; }
+      .catalog-controls select { min-height:32px; }
+      .ranked-grid { grid-template-columns:1fr 1fr; }
+      .detail-layout { grid-template-columns:92px 1fr; gap:14px; }
+      .detail-copy h1 { font-size:24px; }
+      .detail-copy .actions { gap:7px; }
+      .detail-copy .button { min-height:38px; padding:0 10px; font-size:10px; }
+      .detail-alt { font-size:10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell nav">
+      <a class="brand" href="#home" aria-label="AnimeHub home">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5z"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke="none"/></svg></span>
+        <span>anime<em>hub</em></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home" data-nav="home">Home</a></li>
+        <li><a href="#popular" data-nav="popular">Popular Anime</a></li>
+        <li><a href="#latest" data-nav="latest">Latest</a></li>
+        <li><a href="#trending" data-nav="trending">Trending</a></li>
+        <li><a href="#genres" data-nav="genres">Genres</a></li>
+      </ul>
+      <div class="nav-tools">
+        <label class="search-wrap" aria-label="Search anime">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+          <input id="searchInput" type="search" placeholder="Search anime..." autocomplete="off">
+        </label>
+        <button class="icon-button" id="favoritesNav" aria-label="Open favorites" title="Favorites">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.7c0 4.3-8.8 10-8.8 10s-8.8-5.7-8.8-10a4.7 4.7 0 0 1 8.8-2.3 4.7 4.7 0 0 1 8.8 2.3Z"/></svg>
+          <span class="fav-count" id="favoriteCount" hidden>0</span>
+        </button>
+        <button class="icon-button menu-button" id="menuButton" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="home-page" id="homePage">
+      <section class="hero" id="hero" aria-label="Featured anime" aria-roledescription="carousel">
+        <div class="hero-art" id="heroArt"><div class="hero-art-fallback"></div></div>
+        <div class="shell">
+          <div class="hero-copy">
+            <span class="eyebrow">Anime worth talking about</span>
+            <h1 id="heroTitle" aria-live="polite">Find your<br>next favorite.</h1>
+            <div class="hero-meta" id="heroMeta"></div>
+            <p id="heroDescription">The next great story is only a discovery away. Explore fan favorites, find hidden gems, and build a watchlist that feels like yours.</p>
+            <div class="tag-row" id="heroTags"></div>
+            <div class="actions">
+              <button class="button button-primary" id="exploreButton">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="m8 5 11 7-11 7z"/></svg> Explore Anime
+              </button>
+              <a class="button button-secondary" id="heroCrunchyroll" href="https://www.crunchyroll.com/search?q=anime" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 4v6h-6"/></svg> Watch on Crunchyroll
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="hero-controls shell" aria-label="Featured anime controls">
+          <button class="hero-arrow" type="button" data-hero-step="-1" aria-label="Previous featured anime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+          <div class="hero-indicators" id="heroIndicators" role="group" aria-label="Choose a featured anime"></div>
+          <span class="hero-count" id="heroCount" aria-hidden="true"></span>
+          <button class="hero-arrow" type="button" data-hero-step="1" aria-label="Next featured anime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </section>
+
+      <div class="shell sections">
+        <div class="api-notice" id="apiNotice" role="status">
+          <span id="apiNoticeText">Showing our curated catalog while the live anime catalog is unavailable.</span>
+          <button id="retryApi">Try again</button>
+        </div>
+
+        <section class="section" id="genres">
+          <div class="section-head">
+            <div><span class="section-kicker">Find your vibe</span><h2>Explore by genre</h2><p class="section-subtitle">A whole new world, one category at a time.</p></div>
+          </div>
+          <div class="genre-list" id="genreList" aria-label="Filter anime by genre"></div>
+        </section>
+
+        <section class="section" id="popular">
+          <div class="section-head">
+            <div><span class="section-kicker">The fan favorites</span><h2 id="popularHeading">Popular anime</h2><p class="section-subtitle" id="resultSummary">Stories everyone is talking about.</p></div>
+            <div class="catalog-controls">
+              <label for="sortSelect">Sort by</label>
+              <select id="sortSelect" aria-label="Sort anime">
+                <option value="popular">Popularity</option>
+                <option value="rating">Top rated</option>
+                <option value="title">A–Z</option>
+              </select>
+            </div>
+          </div>
+          <div class="anime-grid" id="animeGrid" aria-live="polite"></div>
+        </section>
+
+        <section class="section" id="latest">
+          <div class="section-head">
+            <div><span class="section-kicker">Fresh from the season</span><h2 id="latestHeading">Latest anime</h2><p class="section-subtitle" id="latestSummary">New and currently airing releases, updated from MyAnimeList.</p></div>
+            <a class="text-link" href="https://myanimelist.net/anime/season" target="_blank" rel="noopener noreferrer">Seasonal guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg></a>
+          </div>
+          <div class="anime-grid" id="latestGrid" aria-live="polite"></div>
+        </section>
+
+        <section class="section" id="trending">
+          <div class="section-head">
+            <div><span class="section-kicker">What's on everyone's list</span><h2>Trending now</h2><p class="section-subtitle">Popular picks, ranked for your next deep dive.</p></div>
+          </div>
+          <div class="ranked-grid" id="trendingGrid"></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="page" id="favoritesPage">
+      <div class="shell sections">
+        <div class="page-heading"><span class="eyebrow">Your personal collection</span><h1>My favorites</h1><p>Your shortlist of anime to explore next. Favorites stay saved in this browser.</p></div>
+        <div class="anime-grid" id="favoritesGrid"></div>
+      </div>
+    </section>
+
+    <section class="page" id="detailPage"></section>
+  </main>
+
+  <footer>
+    <div class="shell footer-row">
+      <div><strong>anime<span style="color:var(--orange)">hub</span></strong> · Made for anime fans.</div>
+      <div class="crunchy-note">AnimeHub is a discovery guide, not a streaming service. Watching links open Crunchyroll. Anime data and imagery are provided by Jikan / MyAnimeList.</div>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const GENRES = ["Action", "Adventure", "Comedy", "Drama", "Fantasy", "Romance", "Horror", "Mystery", "Sci-Fi", "Sports", "Slice of Life", "Supernatural"];
+      const CRUNCHYROLL_SERIES = {
+        21: "https://www.crunchyroll.com/series/GRMG8ZQZR/one-piece",
+        1735: "https://www.crunchyroll.com/series/GY9PJ5KWR/naruto-shippuden",
+        16498: "https://www.crunchyroll.com/series/GR751KNZY/attack-on-titan",
+        38000: "https://www.crunchyroll.com/series/GY5P48XEY/demon-slayer-kimetsu-no-yaiba",
+        40748: "https://www.crunchyroll.com/series/GRDV0019R/jujutsu-kaisen",
+        52299: "https://www.crunchyroll.com/series/GDKHZEJ0K/solo-leveling",
+        44511: "https://www.crunchyroll.com/series/GVDHX8QNW/chainsaw-man",
+        1535: "https://www.crunchyroll.com/search?q=Death%20Note",
+        31964: "https://www.crunchyroll.com/series/G6NQ5DWZ6/my-hero-academia",
+        269: "https://www.crunchyroll.com/search?q=Bleach",
+        223: "https://www.crunchyroll.com/search?q=Dragon%20Ball",
+        11061: "https://www.crunchyroll.com/search?q=Hunter%20x%20Hunter",
+        5114: "https://www.crunchyroll.com/search?q=Fullmetal%20Alchemist%20Brotherhood",
+        50265: "https://www.crunchyroll.com/series/G4PH0WXVJ/spy-x-family",
+        52991: "https://www.crunchyroll.com/series/GG5H5XQ0D/frieren-beyond-journeys-end"
+      };
+      const FALLBACK = [
+        { mal_id: 21, title: "One Piece", title_english: "One Piece", year: 1999, score: 9.0, episodes: null, status: "Currently Airing", popularity: 1, genres: ["Action","Adventure","Fantasy"], image: "https://cdn.myanimelist.net/images/anime/1244/138851l.jpg", synopsis: "Monkey D. Luffy sets out on an epic voyage with his pirate crew, chasing the legendary treasure known as One Piece and the dream of becoming King of the Pirates." },
+        { mal_id: 1735, title: "Naruto: Shippuuden", title_english: "Naruto Shippuden", year: 2007, score: 8.7, episodes: 500, status: "Finished Airing", popularity: 2, genres: ["Action","Adventure","Fantasy"], image: "https://cdn.myanimelist.net/images/anime/1565/111305l.jpg", synopsis: "Two and a half years after leaving his village, Naruto Uzumaki returns stronger than ever. With old friends at his side, he faces new threats and fights for the bonds that matter most." },
+        { mal_id: 16498, title: "Shingeki no Kyojin", title_english: "Attack on Titan", year: 2013, score: 8.6, episodes: 25, status: "Finished Airing", popularity: 3, genres: ["Action","Drama","Mystery"], image: "https://cdn.myanimelist.net/images/anime/10/47347l.jpg", synopsis: "Humanity lives behind towering walls to escape the Titans. After a devastating attack shatters their fragile peace, Eren Yeager vows to uncover the truth and fight back." },
+        { mal_id: 38000, title: "Kimetsu no Yaiba", title_english: "Demon Slayer: Kimetsu no Yaiba", year: 2019, score: 8.5, episodes: 26, status: "Finished Airing", popularity: 4, genres: ["Action","Fantasy","Supernatural"], image: "https://cdn.myanimelist.net/images/anime/1286/99889l.jpg", synopsis: "After demons take his family, kindhearted Tanjiro joins the Demon Slayer Corps and journeys to save his sister Nezuko, who has been transformed into a demon." },
+        { mal_id: 40748, title: "Jujutsu Kaisen", title_english: "Jujutsu Kaisen", year: 2020, score: 8.5, episodes: 24, status: "Finished Airing", popularity: 5, genres: ["Action","Fantasy","Supernatural"], image: "https://cdn.myanimelist.net/images/anime/1171/109222l.jpg", synopsis: "Yuji Itadori enters a secret world of sorcerers and curses after swallowing a powerful cursed object to protect his friends." },
+        { mal_id: 52299, title: "Ore dake Level Up na Ken", title_english: "Solo Leveling", year: 2024, score: 8.4, episodes: 12, status: "Finished Airing", popularity: 6, genres: ["Action","Adventure","Fantasy"], image: "https://cdn.myanimelist.net/images/anime/1801/142390l.jpg", synopsis: "In a world where hunters battle monsters, the weakest hunter, Sung Jinwoo, receives a mysterious power that lets him level up without limits." },
+        { mal_id: 44511, title: "Chainsaw Man", title_english: "Chainsaw Man", year: 2022, score: 8.4, episodes: 12, status: "Finished Airing", popularity: 7, genres: ["Action","Fantasy","Horror"], image: "https://cdn.myanimelist.net/images/anime/1806/126216l.jpg", synopsis: "Burdened by his late father's debt, Denji works as a devil hunter with his loyal companion Pochita—until betrayal changes everything." },
+        { mal_id: 1535, title: "Death Note", title_english: "Death Note", year: 2006, score: 8.6, episodes: 37, status: "Finished Airing", popularity: 8, genres: ["Mystery","Supernatural","Thriller"], image: "https://cdn.myanimelist.net/images/anime/1079/138100l.webp", synopsis: "A brilliant student discovers a notebook that can kill anyone whose name is written in it, launching a tense battle of wits with the world's greatest detective." },
+        { mal_id: 31964, title: "Boku no Hero Academia", title_english: "My Hero Academia", year: 2016, score: 7.9, episodes: 13, status: "Finished Airing", popularity: 9, genres: ["Action","Comedy"], image: "https://cdn.myanimelist.net/images/anime/10/78745l.webp", synopsis: "In a world where most people have superpowers, a boy born without one pursues his dream of becoming a hero and earning a place at the top hero academy." },
+        { mal_id: 269, title: "Bleach", title_english: "Bleach", year: 2004, score: 8.2, episodes: 366, status: "Finished Airing", popularity: 10, genres: ["Action","Adventure","Supernatural"], image: "https://cdn.myanimelist.net/images/anime/1541/147774l.jpg", synopsis: "Ichigo Kurosaki gains the powers of a Soul Reaper and is drawn into a hidden world of spirits, lost souls, and battles that threaten both worlds." },
+        { mal_id: 223, title: "Dragon Ball", title_english: "Dragon Ball", year: 1986, score: 8.0, episodes: 153, status: "Finished Airing", popularity: 11, genres: ["Action","Adventure","Comedy"], image: "https://cdn.myanimelist.net/images/anime/1887/92364l.jpg", synopsis: "Young martial artist Goku sets off on a globe-spanning adventure to find the seven Dragon Balls, meeting unforgettable friends and rivals along the way." },
+        { mal_id: 11061, title: "Hunter x Hunter (2011)", title_english: "Hunter x Hunter", year: 2011, score: 9.0, episodes: 148, status: "Finished Airing", popularity: 12, genres: ["Action","Adventure","Fantasy"], image: "https://cdn.myanimelist.net/images/anime/1337/99013l.jpg", synopsis: "Gon Freecss sets out to become a Hunter and find his absent father, discovering a vast world of remarkable challenges, friendships, and danger." },
+        { mal_id: 5114, title: "Fullmetal Alchemist: Brotherhood", title_english: "Fullmetal Alchemist: Brotherhood", year: 2009, score: 9.1, episodes: 64, status: "Finished Airing", popularity: 13, genres: ["Action","Adventure","Drama"], image: "https://cdn.myanimelist.net/images/anime/1208/94745l.webp", synopsis: "Brothers Edward and Alphonse Elric search for the Philosopher's Stone after a forbidden attempt to bring back their mother costs them dearly." },
+        { mal_id: 50265, title: "Spy x Family", title_english: "Spy x Family", year: 2022, score: 8.3, episodes: 12, status: "Finished Airing", popularity: 14, genres: ["Action","Comedy","Slice of Life"], image: "https://cdn.myanimelist.net/images/anime/1441/122795l.jpg", synopsis: "A spy, an assassin, and a telepath form a pretend family, each hiding their true identity while unexpectedly growing close." },
+        { mal_id: 52991, title: "Sousou no Frieren", title_english: "Frieren: Beyond Journey's End", year: 2023, score: 9.3, episodes: 28, status: "Finished Airing", popularity: 15, genres: ["Adventure","Drama","Fantasy"], image: "https://cdn.myanimelist.net/images/anime/1015/138006l.jpg", synopsis: "After the demon king's defeat, elven mage Frieren begins a quiet journey to understand the fleeting lives of the people she once traveled beside." },
+        { mal_id: 59978, title: "Sousou no Frieren 2nd Season", title_english: "Frieren: Beyond Journey's End Season 2", year: 2026, score: 8.86, episodes: 10, status: "Finished Airing", popularity: 16, genres: ["Adventure","Drama","Fantasy"], image: "https://cdn.myanimelist.net/images/anime/1921/154528l.jpg", synopsis: "Frieren, Fern, and Stark continue their journey across the Northern Plateau, facing new dangers and reflecting on the time they shared with their companions." },
+        { mal_id: 57658, title: "Jujutsu Kaisen: Shimetsu Kaiyuu - Zenpen", title_english: "Jujutsu Kaisen: The Culling Game Part 1", year: 2026, score: 8.61, episodes: 12, status: "Finished Airing", popularity: 17, genres: ["Action","Supernatural"], image: "https://cdn.myanimelist.net/images/anime/1659/154920l.jpg", synopsis: "Yuji and his allies enter Kenjaku's deadly Culling Game, a battle royale that threatens the future of the jujutsu world." },
+        { mal_id: 55825, title: "Jigokuraku 2nd Season", title_english: "Hell's Paradise Season 2", year: 2026, score: 8.16, episodes: 12, status: "Finished Airing", popularity: 18, genres: ["Action","Adventure","Supernatural"], image: "https://cdn.myanimelist.net/images/anime/1772/154456l.jpg", synopsis: "Gabimaru and his companions face the island's immortal rulers as they continue their search for the elixir of life." },
+        { mal_id: 56009, title: "Yuusha-kei ni Shosu", title_english: "Sentenced to Be a Hero", year: 2026, score: 8.14, episodes: 12, status: "Finished Airing", popularity: 19, genres: ["Action","Adventure","Fantasy"], image: "https://cdn.myanimelist.net/images/anime/1062/151911l.jpg", synopsis: "Convicted hero Xylo leads a unit of condemned soldiers into a relentless war against the Demon Lords." },
+        { mal_id: 60058, title: "[Oshi no Ko] 3rd Season", title_english: "[Oshi No Ko] Season 3", year: 2026, score: 8.69, episodes: 11, status: "Finished Airing", popularity: 20, genres: ["Drama"], image: "https://cdn.myanimelist.net/images/anime/1979/153329l.jpg", synopsis: "Aqua pursues a new path in entertainment while Ruby investigates the truth behind the losses that shaped her family." },
+        { mal_id: 60371, title: "Seihantai na Kimi to Boku", title_english: "You and I Are Polar Opposites", year: 2026, score: 8.28, episodes: 12, status: "Finished Airing", popularity: 21, genres: ["Comedy","Romance"], image: "https://cdn.myanimelist.net/images/anime/1140/154457l.jpg", synopsis: "A bright, outgoing student and her quiet classmate discover an unexpected connection despite their opposite personalities." },
+        { mal_id: 59229, title: "Enen no Shouboutai: San no Shou Part 2", title_english: "Fire Force Season 3 Part 2", year: 2026, score: 8.11, episodes: 13, status: "Finished Airing", popularity: 22, genres: ["Action","Fantasy","Sci-Fi"], image: "https://cdn.myanimelist.net/images/anime/1508/152472l.jpg", synopsis: "The Special Fire Force continues its fight as the mysteries behind spontaneous human combustion deepen." },
+        { mal_id: 55830, title: "Fate/strange Fake", title_english: "Fate/strange Fake", year: 2026, score: 8.28, episodes: 13, status: "Finished Airing", popularity: 23, genres: ["Action","Fantasy"], image: "https://cdn.myanimelist.net/images/anime/1752/150192l.jpg", synopsis: "A new and unpredictable Holy Grail War begins in Snowfield, Nevada, with an unusual roster of masters and heroic spirits." },
+        { mal_id: 61942, title: "Vigilante: Boku no Hero Academia Illegals 2nd Season", title_english: "My Hero Academia: Vigilantes Season 2", year: 2026, score: 7.39, episodes: 13, status: "Finished Airing", popularity: 24, genres: ["Action"], image: "https://cdn.myanimelist.net/images/anime/1592/154049l.jpg", synopsis: "Koichi and his fellow vigilantes return to protect their community outside the official hero system." },
+        { mal_id: 61987, title: "Kusuriya no Hitorigoto 3rd Season", title_english: "The Apothecary Diaries Season 3", year: 2026, score: 0, episodes: null, status: "Not yet aired", popularity: 25, genres: ["Drama","Mystery"], image: "https://cdn.myanimelist.net/images/anime/1862/152811l.jpg", synopsis: "Maomao and Jinshi face new mysteries and political intrigue as the world around the imperial court grows more complicated." },
+        { mal_id: 61967, title: "Black Clover 2nd Season", title_english: "Black Clover Season 2", year: 2026, score: 0, episodes: null, status: "Not yet aired", popularity: 26, genres: ["Action","Fantasy"], image: "https://cdn.myanimelist.net/images/anime/1602/158830l.jpg", synopsis: "Asta and the Magic Knights return for another chapter of their quest to protect the Clover Kingdom." },
+        { mal_id: 61323, title: "Ao no Hako 2nd Season", title_english: "Blue Box Season 2", year: 2026, score: 0, episodes: null, status: "Not yet aired", popularity: 27, genres: ["Drama","Romance","Sports"], image: "https://cdn.myanimelist.net/images/anime/1976/156319l.jpg", synopsis: "Taiki and Chinatsu balance their growing relationship with the pressure and ambition of competitive sports." },
+        { mal_id: 59088, title: "Tokyo Revengers: Santen Sensou-hen", title_english: "Tokyo Revengers: War of the Three Titans Arc", year: 2026, score: 0, episodes: null, status: "Not yet aired", popularity: 28, genres: ["Action","Drama"], image: "https://cdn.myanimelist.net/images/anime/1340/148694l.jpg", synopsis: "Takemichi faces a new conflict between rival gangs as he tries to change the future and protect the people he loves." },
+        { mal_id: 63367, title: "Dragon Ball Super: Beerus", title_english: "Dragon Ball Super: Beerus", year: 2026, score: 0, episodes: null, status: "Not yet aired", popularity: 29, genres: ["Action","Adventure","Fantasy"], image: "https://cdn.myanimelist.net/images/anime/1015/155108l.jpg", synopsis: "A newly enhanced edition revisits Dragon Ball Super's story of Goku's encounter with the God of Destruction, Beerus." }
+      ];
+      const FEATURED_ANIME_IDS = [38000, 61967, 59978, 57658, 55825, 60058, 59229, 55830, 61987, 61323];
+      const state = { anime: FALLBACK.map((item, index) => normalize(item, index)), trending: [], latest: FALLBACK.filter(item => item.year === 2026).map((item, index) => normalize(item, index)), latestFromApi: false, favorites: readFavorites(), activeGenre: "", query: "", sort: "popular", toastTimer: 0, requests: new Map(), detailCache: new Map(), imageHydration: null, featuredId: null, featuredIndex: 0 };
+      const NEUTRAL_ANIME_IMAGE = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560"><defs><linearGradient id="b" x2="0" y2="1"><stop stop-color="#34302c"/><stop offset="1" stop-color="#111110"/></linearGradient><radialGradient id="g"><stop stop-color="#ff8a45" stop-opacity=".7"/><stop offset="1" stop-color="#ff6b22" stop-opacity="0"/></radialGradient></defs><path fill="url(#b)" d="M0 0h400v560H0z"/><circle cx="200" cy="214" r="155" fill="url(#g)"/><circle cx="200" cy="206" r="63" fill="#ff8750" fill-opacity=".72"/><path d="M0 402 105 298l63 69 60-93 72 91 45-52 55 54v193H0z" fill="#171615"/><path d="M0 445 92 368l63 55 78-93 91 102 39-42 37 34v136H0z" fill="#10100f"/><path d="M142 174h116M142 192h116M142 210h116" stroke="#291c18" stroke-width="9" stroke-linecap="round" opacity=".8"/></svg>')}`;
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
+      function currentSeason() {
+        const month = new Date().getMonth();
+        return { season: month < 3 ? "winter" : month < 6 ? "spring" : month < 9 ? "summer" : "fall", year: new Date().getFullYear() };
+      }
+      function seasonLabel() {
+        const current = currentSeason();
+        return `${current.season[0].toUpperCase()}${current.season.slice(1)} ${current.year}`;
+      }
+      function getAnimeImageSources(item) {
+        const images = item.images || (item.source && item.source.images) || {};
+        const jpg = images.jpg || {};
+        const webp = images.webp || {};
+        return [...new Set([
+          jpg.large_image_url,
+          webp.large_image_url,
+          jpg.image_url,
+          webp.image_url,
+          ...(Array.isArray(item.imageSources) ? item.imageSources : []),
+          item.image
+        ].filter(url => typeof url === "string" && /^https?:\/\//i.test(url)))];
+      }
+      function normalize(item, index = 0) {
+        const genres = Array.isArray(item.genres) ? item.genres.map(genre => typeof genre === "string" ? genre : genre.name).filter(Boolean) : [];
+        const imageSources = getAnimeImageSources(item);
+        return {
+          id: Number(item.mal_id ?? item.id),
+          title: item.title_english || item.title || "Untitled anime",
+          originalTitle: item.title || item.title_english || "—",
+          synopsis: item.synopsis || "A new story to add to your anime discovery list. Explore its details and find out if it is your next favorite.",
+          year: item.year || (item.aired && item.aired.prop && item.aired.prop.from && item.aired.prop.from.year) || "—",
+          score: Number(item.score) || 0,
+          episodes: item.episodes ?? null,
+          status: item.status || "Status unavailable",
+          genres,
+          image: imageSources[0] || "",
+          imageSources,
+          popularity: Number(item.popularity) || index + 1,
+          rank: item.rank || index + 1,
+          source: item
+        };
+      }
+      function readFavorites() {
+        try {
+          const value = JSON.parse(localStorage.getItem("animehub-favorites") || "[]");
+          return new Set(Array.isArray(value) ? value.filter(id => Number.isInteger(Number(id))).map(Number) : []);
+        } catch (error) {
+          console.warn("AnimeHub could not read saved favorites.", error);
+          return new Set();
+        }
+      }
+      function saveFavorites() {
+        try {
+          localStorage.setItem("animehub-favorites", JSON.stringify([...state.favorites]));
+        } catch (error) {
+          console.error("AnimeHub could not save favorites.", error);
+          showToast("Favorites could not be saved in this browser.");
+        }
+        updateFavoriteCount();
+      }
+      function updateFavoriteCount() {
+        const counter = $("#favoriteCount");
+        counter.textContent = String(state.favorites.size);
+        counter.hidden = state.favorites.size === 0;
+      }
+      function crunchUrl(anime) {
+        return CRUNCHYROLL_SERIES[anime.id] || `https://www.crunchyroll.com/search?q=${encodeURIComponent(anime.title)}`;
+      }
+      function ratingMark() {
+        return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.55 4.45 1.08 6.28L12 17.16l-5.63 2.97 1.08-6.28L2.9 9.4l6.3-.91L12 2.8Z"/></svg>';
+      }
+      function AnimeImage(sources, { alt = "Anime cover artwork", loading = "lazy", className = "" } = {}) {
+        const urls = [...new Set((Array.isArray(sources) ? sources : [sources]).filter(url => typeof url === "string" && /^https?:\/\//i.test(url)))];
+        const usePlaceholder = urls.length === 0;
+        const src = usePlaceholder ? NEUTRAL_ANIME_IMAGE : urls[0];
+        return `<span class="anime-image-frame is-loading ${usePlaceholder ? "is-placeholder" : ""} ${className}" aria-busy="true">
+          <img class="anime-image" src="${esc(src)}" data-sources="${esc(JSON.stringify(urls))}" data-source-index="0" data-fallback="${usePlaceholder}" alt="${esc(alt)}" loading="${loading}" decoding="async">
+          <span class="anime-image-spinner" aria-hidden="true"></span>
+        </span>`;
+      }
+      function handleAnimeImageLoad(event) {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement) || !image.classList.contains("anime-image")) return;
+        const frame = image.closest(".anime-image-frame");
+        if (!frame) return;
+        frame.classList.remove("is-loading");
+        frame.classList.add(image.dataset.fallback === "true" ? "is-placeholder" : "is-loaded");
+        frame.setAttribute("aria-busy", "false");
+      }
+      function handleAnimeImageError(event) {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement) || !image.classList.contains("anime-image")) return;
+        const frame = image.closest(".anime-image-frame");
+        if (!frame) return;
+        let urls = [];
+        try { urls = JSON.parse(image.dataset.sources || "[]"); }
+        catch (error) { console.error("AnimeHub could not read anime image fallbacks.", error); }
+        const nextIndex = Number(image.dataset.sourceIndex || 0) + 1;
+        if (nextIndex < urls.length) {
+          image.dataset.sourceIndex = String(nextIndex);
+          image.src = urls[nextIndex];
+          return;
+        }
+        if (image.dataset.fallback !== "true") {
+          image.dataset.fallback = "true";
+          frame.classList.add("is-placeholder");
+          image.src = NEUTRAL_ANIME_IMAGE;
+          return;
+        }
+        frame.classList.remove("is-loading");
+        frame.classList.add("is-placeholder");
+        frame.setAttribute("aria-busy", "false");
+      }
+      document.addEventListener("load", handleAnimeImageLoad, true);
+      document.addEventListener("error", handleAnimeImageError, true);
+      function posterArtwork(anime, options = {}) {
+        return AnimeImage(anime.imageSources || anime.image, { alt: `${anime.title} anime cover art`, ...options });
+      }
+      function posterMarkup(anime, compact = false) {
+        const name = esc(anime.title);
+        const poster = posterArtwork(anime);
+        if (compact) return `<div class="poster">${poster}<span class="rank-num">${String(anime.rank || anime.popularity).padStart(2,"0")}</span></div>`;
+        const favorite = state.favorites.has(anime.id);
+        const description = anime.synopsis.length > 135 ? anime.synopsis.slice(0,132).trimEnd() + "…" : anime.synopsis;
+        return `<div class="anime-card" data-open="${anime.id}" tabindex="0" role="link" aria-label="View ${name} details">
+          <div class="poster">${poster}<span class="poster-badge">${esc(anime.status.includes("Airing") && anime.status.startsWith("Currently") ? "AIRING" : "ANIME")}</span>
+            <button class="favorite-toggle ${favorite ? "is-favorite" : ""}" data-favorite="${anime.id}" aria-label="${favorite ? "Remove" : "Add"} ${name} ${favorite ? "from" : "to"} favorites" aria-pressed="${favorite}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.7c0 4.3-8.8 10-8.8 10s-8.8-5.7-8.8-10a4.7 4.7 0 0 1 8.8-2.3 4.7 4.7 0 0 1 8.8 2.3Z"/></svg>
+            </button>
+          </div>
+          <div class="card-info"><div class="card-title-row"><span class="card-title">${name}</span><span class="card-rating">${ratingMark()}${anime.score ? anime.score.toFixed(1) : "—"}</span></div>
+            <div class="card-meta"><span>${esc(anime.year)}</span><i class="sep"></i><span>${esc(anime.genres[0] || "Anime")}</span></div>
+            <p class="card-description">${esc(description)}</p>
+          </div>
+        </div>`;
+      }
+      function showToast(message) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => toast.classList.remove("show"), 2100);
+      }
+      function findAnime(id) { return state.anime.find(item => item.id === Number(id)); }
+      function renderGenres() {
+        $("#genreList").innerHTML = `<button class="genre-chip ${state.activeGenre ? "" : "selected"}" data-genre="">All genres</button>` + GENRES.map(genre =>
+          `<button class="genre-chip ${state.activeGenre === genre ? "selected" : ""}" data-genre="${esc(genre)}">${esc(genre)}</button>`
+        ).join("");
+      }
+      function filteredAnime() {
+        let list = state.anime.filter(item => {
+          const genreMatches = !state.activeGenre || item.genres.some(genre => genre.toLowerCase() === state.activeGenre.toLowerCase());
+          const queryMatches = !state.query || [item.title, item.originalTitle, ...item.genres].join(" ").toLowerCase().includes(state.query.toLowerCase());
+          return genreMatches && queryMatches;
+        });
+        if (state.sort === "rating") list.sort((a,b) => b.score - a.score || a.popularity - b.popularity);
+        else if (state.sort === "title") list.sort((a,b) => a.title.localeCompare(b.title));
+        else list.sort((a,b) => a.popularity - b.popularity);
+        return list;
+      }
+      function renderGrid(container, list) {
+        container.innerHTML = list.length ? list.map(item => posterMarkup(item)).join("") :
+          `<div class="empty-state"><strong>No anime found just yet.</strong>Try another title or genre to find your next favorite.</div>`;
+      }
+      function renderCatalog() {
+        renderGenres();
+        const list = filteredAnime();
+        renderGrid($("#animeGrid"), list);
+        const heading = state.query ? "Search results" : state.activeGenre ? `${state.activeGenre} anime` : "Popular anime";
+        $("#popularHeading").textContent = heading;
+        $("#resultSummary").textContent = state.query || state.activeGenre ? `${list.length} ${list.length === 1 ? "anime" : "anime titles"} to explore.` : "Stories everyone is talking about.";
+        $("#latestHeading").textContent = `Latest anime · ${state.latest[0]?.year || currentSeason().year}`;
+        $("#latestSummary").textContent = state.latest.length
+          ? state.latestFromApi
+            ? `${state.latest.length} new and currently airing titles from the ${seasonLabel()} season.`
+            : `${state.latest.length} releases from the ${state.latest[0].year} anime lineup.`
+          : `New and currently airing ${seasonLabel()} releases, updated from MyAnimeList.`;
+        $("#latestGrid").innerHTML = state.latest.length
+          ? state.latest.map(anime => posterMarkup(anime)).join("")
+          : `<div class="empty-state"><strong>Latest ${esc(String(currentSeason().year))} anime are loading.</strong>Connect to the live MyAnimeList seasonal catalog to browse new releases.</div>`;
+        const trending = state.trending.length ? state.trending.slice(0,5) : [...state.anime].sort((a,b) => a.popularity - b.popularity).slice(0,5);
+        $("#trendingGrid").innerHTML = trending.map((anime,index) =>
+          `<div class="ranked-card" data-open="${anime.id}" tabindex="0" role="link" aria-label="View ${esc(anime.title)} details">${posterMarkup({...anime,rank:index+1},true)}<div class="ranked-info"><strong>${esc(anime.title)}</strong><span class="card-rating">${ratingMark()}${anime.score ? anime.score.toFixed(1) : "—"}</span><small>${esc(anime.year)} · ${esc(anime.genres[0] || "Anime")}</small></div></div>`
+        ).join("");
+        if (location.hash === "#favorites") renderFavorites();
+      }
+      function featuredAnime() {
+        return FEATURED_ANIME_IDS.map(findAnime).filter(Boolean);
+      }
+      function renderHeroControls() {
+        const items = featuredAnime();
+        $("#heroIndicators").innerHTML = items.map((anime,index) =>
+          `<button class="hero-indicator" type="button" data-featured-index="${index}" aria-label="Show ${esc(anime.title)}" aria-current="${index === state.featuredIndex}"></button>`
+        ).join("");
+        $("#heroCount").textContent = `${String(state.featuredIndex + 1).padStart(2,"0")} / ${String(items.length).padStart(2,"0")}`;
+      }
+      function moveFeatured(step) {
+        const items = featuredAnime();
+        if (!items.length) return;
+        const nextIndex = (state.featuredIndex + step + items.length) % items.length;
+        setHero(items[nextIndex]);
+      }
+      function setHero(anime) {
+        if (!anime) return;
+        state.featuredId = anime.id;
+        const items = featuredAnime();
+        const featuredIndex = items.findIndex(item => item.id === anime.id);
+        if (featuredIndex >= 0) state.featuredIndex = featuredIndex;
+        $("#heroTitle").innerHTML = esc(anime.title).replace(/ (?!.* )/, "<br>");
+        $("#heroMeta").innerHTML = `<span class="rating">${ratingMark()}${anime.score ? anime.score.toFixed(1) : "—"}</span><i class="dot"></i><span>${esc(anime.year)}</span><i class="dot"></i><span>${anime.episodes ? `${anime.episodes} episodes` : "Anime series"}</span><i class="dot"></i><span>${esc(anime.status)}</span>`;
+        $("#heroDescription").textContent = anime.synopsis;
+        $("#heroTags").innerHTML = anime.genres.slice(0,4).map(genre => `<span class="tag">${esc(genre)}</span>`).join("");
+        const art = $("#heroArt");
+        art.innerHTML = `<div class="hero-art-fallback"></div>${AnimeImage(anime.imageSources || anime.image, { alt: "", loading: "eager", className: "hero-image-frame" })}`;
+        $("#heroCrunchyroll").href = crunchUrl(anime);
+        $("#exploreButton").onclick = () => openDetail(anime.id);
+        renderHeroControls();
+      }
+      function renderFavorites() {
+        const saved = [...state.favorites].map(findAnime).filter(Boolean);
+        renderGrid($("#favoritesGrid"), saved);
+      }
+      function openPage(page) {
+        $("#homePage").hidden = page !== "home";
+        $("#favoritesPage").classList.toggle("active", page === "favorites");
+        $("#detailPage").classList.toggle("active", page === "detail");
+      }
+      function openDetail(id) {
+        const anime = findAnime(id);
+        if (!anime) return;
+        history.pushState({ anime: anime.id }, "", `#anime/${anime.id}`);
+        renderDetail(anime);
+        openPage("detail");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        loadAnimeDetails(anime);
+      }
+      function renderDetail(anime) {
+        const recommendations = state.anime.filter(item => item.id !== anime.id && item.genres.some(genre => anime.genres.includes(genre))).slice(0,5);
+        const poster = posterArtwork(anime, { loading: "eager" });
+        $("#detailPage").innerHTML = `
+          <div class="detail-hero"><div class="detail-bg">${AnimeImage(anime.imageSources || anime.image, { alt: "", loading: "eager" })}</div>
+            <div class="shell detail-layout"><div class="detail-poster">${poster}</div>
+              <div class="detail-copy"><span class="eyebrow">Anime guide</span><h1>${esc(anime.title)}</h1><div class="detail-alt">${anime.originalTitle !== anime.title ? esc(anime.originalTitle) : "Discover the story, characters, and more."}</div>
+                <div class="hero-meta" style="margin-top:13px"><span class="rating">${ratingMark()}${anime.score ? anime.score.toFixed(1) : "—"}</span><i class="dot"></i><span>${esc(anime.year)}</span><i class="dot"></i><span>${anime.episodes ? `${anime.episodes} episodes` : "Episodes unknown"}</span></div>
+                <div class="tag-row">${anime.genres.map(genre => `<span class="tag">${esc(genre)}</span>`).join("")}</div>
+                <div class="actions"><a class="button button-primary" href="${esc(crunchUrl(anime))}" target="_blank" rel="noopener noreferrer">Watch on Crunchyroll <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></svg></a>
+                <button class="button button-secondary" data-favorite="${anime.id}" aria-pressed="${state.favorites.has(anime.id)}">${state.favorites.has(anime.id) ? "♥ Saved to favorites" : "♡ Add to favorites"}</button></div>
+              </div></div>
+          </div>
+          <div class="shell"><a class="back-link" href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Back to discovery</a>
+            <div class="detail-body"><div><h2>About ${esc(anime.title)}</h2><p class="synopsis" id="detailSynopsis">${esc(anime.synopsis)}</p><section class="section" style="margin-top:38px"><div class="section-head"><div><span class="section-kicker">Keep exploring</span><h2>Similar anime</h2></div></div><div class="anime-grid">${recommendations.length ? recommendations.map(item => posterMarkup(item)).join("") : `<div class="empty-state">More recommendations coming soon.</div>`}</div></section></div>
+              <aside class="facts"><div class="fact"><span>Rating</span><strong>${anime.score ? `${anime.score.toFixed(1)} / 10` : "Not rated"}</strong></div><div class="fact"><span>Release year</span><strong>${esc(anime.year)}</strong></div><div class="fact"><span>Episodes</span><strong>${anime.episodes || "Unknown"}</strong></div><div class="fact"><span>Status</span><strong>${esc(anime.status)}</strong></div><div class="fact"><span>Genres</span><strong>${esc(anime.genres.join(", ") || "Not listed")}</strong></div><div class="fact"><span>Source</span><strong>MyAnimeList</strong></div></aside>
+            </div>
+          </div>`;
+        $("#detailPage").querySelector(".back-link").addEventListener("click", event => { event.preventDefault(); history.pushState({}, "", "#home"); openPage("home"); window.scrollTo({top:0,behavior:"smooth"}); });
+      }
+      async function loadAnimeDetails(anime) {
+        if (!anime.id || state.detailCache.has(anime.id)) return;
+        try {
+          const data = await apiRequest(`https://api.jikan.moe/v4/anime/${anime.id}/full`);
+          state.detailCache.set(anime.id, data.data);
+          if (location.hash !== `#anime/${anime.id}`) return;
+          const fresh = normalize(data.data, anime.popularity - 1);
+          const position = state.anime.findIndex(item => item.id === anime.id);
+          if (position >= 0) {
+            const current = state.anime[position];
+            state.anime[position] = {
+              ...current,
+              ...fresh,
+              image: fresh.image || current.image,
+              imageSources: fresh.imageSources.length ? fresh.imageSources : current.imageSources
+            };
+            if (state.featuredId === anime.id) setHero(state.anime[position]);
+            renderCatalog();
+          }
+          renderDetail(state.anime[position]);
+        } catch (error) {
+          console.warn("AnimeHub could not load expanded anime details.", error);
+        }
+      }
+      function cacheGet(key) {
+        try {
+          const cached = JSON.parse(sessionStorage.getItem(key) || "null");
+          if (cached && Date.now() - cached.time < 30 * 60 * 1000) return cached.value;
+        } catch (error) {
+          console.warn("AnimeHub could not read its API cache.", error);
+        }
+        return null;
+      }
+      function cacheSet(key, value) {
+        try { sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), value })); }
+        catch (error) { console.warn("AnimeHub could not write its API cache.", error); }
+      }
+      async function apiRequest(url) {
+        const cached = cacheGet(url);
+        if (cached) return cached;
+        if (state.requests.has(url)) return state.requests.get(url);
+        const promise = fetch(url, { headers: { Accept: "application/json" } }).then(response => {
+          if (!response.ok) throw new Error(`Jikan API returned HTTP ${response.status}`);
+          return response.json();
+        }).then(data => { cacheSet(url, data); return data; });
+        state.requests.set(url, promise);
+        try { return await promise; }
+        finally { state.requests.delete(url); }
+      }
+      function renderLoading() {
+        $("#animeGrid").innerHTML = Array.from({length:10}, () => '<div class="skeleton"></div>').join("");
+      }
+      async function hydrateMissingAnimeImages() {
+        if (state.imageHydration) return state.imageHydration;
+        const missing = state.anime.filter(anime => anime.imageSources.length === 0);
+        state.imageHydration = (async () => {
+          for (let index = 0; index < missing.length; index += 1) {
+            const anime = missing[index];
+            if (index > 0) await new Promise(resolve => setTimeout(resolve, 350));
+            try {
+              const response = await apiRequest(`https://api.jikan.moe/v4/anime/${anime.id}`);
+              const fresh = normalize(response.data, anime.popularity - 1);
+              if (!fresh.imageSources.length) continue;
+              const position = state.anime.findIndex(item => item.id === anime.id);
+              if (position < 0) continue;
+              state.anime[position] = { ...state.anime[position], ...fresh, popularity: state.anime[position].popularity };
+              const trendingPosition = state.trending.findIndex(item => item.id === anime.id);
+              if (trendingPosition >= 0) state.trending[trendingPosition] = { ...state.trending[trendingPosition], ...fresh, rank: state.trending[trendingPosition].rank };
+              if (state.featuredId === anime.id) setHero(state.anime[position]);
+              if (location.hash === `#anime/${anime.id}`) renderDetail(state.anime[position]);
+              renderCatalog();
+            } catch (error) {
+              console.warn(`AnimeHub could not load cover artwork for anime ${anime.id}.`, error);
+            }
+          }
+        })();
+        try { await state.imageHydration; }
+        finally { state.imageHydration = null; }
+      }
+      async function loadCatalog() {
+        $("#apiNoticeText").textContent = "Refreshing the popular and seasonal anime catalog…";
+        $("#apiNotice").classList.add("visible", "loading");
+        $("#retryApi").hidden = true;
+        if (!state.anime.length) renderLoading();
+        const requests = await Promise.allSettled([
+          apiRequest("https://api.jikan.moe/v4/top/anime?filter=bypopularity&limit=25"),
+          apiRequest("https://api.jikan.moe/v4/seasons/now?limit=25")
+        ]);
+        let loaded = false;
+        const response = requests[0].status === "fulfilled" ? requests[0].value : null;
+        if (response) {
+          const incoming = response.data.map((item,index) => normalize(item,index));
+          state.trending = incoming;
+          const merged = new Map(incoming.map(item => [item.id,item]));
+          state.anime.forEach((item,index) => {
+            if (!merged.has(item.id)) merged.set(item.id,{ ...item, popularity: index + 30 });
+            else {
+              const live = merged.get(item.id);
+              merged.set(item.id,{
+                ...item,
+                ...live,
+                popularity:index + 1,
+                image:live.image || item.image,
+                imageSources:live.imageSources.length ? live.imageSources : item.imageSources
+              });
+            }
+          });
+          state.anime = [...merged.values()].sort((a,b) => a.popularity - b.popularity);
+          const currentFeatured = findAnime(state.featuredId) || featuredAnime()[0];
+          if (currentFeatured) setHero(currentFeatured);
+          loaded = true;
+        } else {
+          console.error("AnimeHub could not load the popular Jikan catalog.", requests[0].reason);
+        }
+        if (requests[1].status === "fulfilled") {
+          state.latestFromApi = true;
+          state.latest = requests[1].value.data.map((item,index) => {
+            const live = normalize(item,index);
+            const fallback = findAnime(live.id);
+            return {
+              ...(fallback || {}),
+              ...live,
+              rank:index + 1,
+              popularity:index + 1,
+              image:live.image || (fallback && fallback.image) || "",
+              imageSources:live.imageSources.length ? live.imageSources : (fallback && fallback.imageSources) || []
+            };
+          });
+          const known = new Set(state.anime.map(item => item.id));
+          state.anime.push(...state.latest.filter(item => !known.has(item.id)));
+          loaded = true;
+        } else {
+          console.error("AnimeHub could not load the current-season Jikan catalog.", requests[1].reason);
+        }
+        if (!loaded || requests.some(result => result.status === "rejected")) {
+          $("#apiNotice").classList.remove("loading");
+          $("#apiNoticeText").textContent = loaded
+            ? "Some live catalog sections are unavailable. Showing the data that could be loaded."
+            : "The live catalog is unavailable right now. You're browsing our curated anime list instead.";
+          $("#retryApi").hidden = false;
+          $("#apiNotice").classList.add("visible");
+        } else $("#apiNotice").classList.remove("visible", "loading");
+        renderCatalog();
+        if (loaded) hydrateMissingAnimeImages();
+      }
+      async function loadTopRated() {
+        try {
+          const response = await apiRequest("https://api.jikan.moe/v4/top/anime?limit=25");
+          const topRated = response.data.map((item,index) => ({ ...normalize(item,index), popularity:index + 1 }));
+          const merged = new Map(state.anime.map(item => [item.id,item]));
+          topRated.forEach(item => {
+            const fallback = merged.get(item.id);
+            merged.set(item.id,{
+              ...fallback,
+              ...item,
+              image:item.image || (fallback && fallback.image) || "",
+              imageSources:item.imageSources.length ? item.imageSources : (fallback && fallback.imageSources) || []
+            });
+          });
+          state.anime = [...merged.values()];
+          renderCatalog();
+        } catch (error) {
+          console.error("AnimeHub could not load top-rated anime.", error);
+          showToast("Top-rated anime could not be loaded. Try again shortly.");
+        }
+      }
+      function navigateFromHash() {
+        const route = location.hash.replace(/^#/, "");
+        if (route.startsWith("anime/")) {
+          const anime = findAnime(route.split("/")[1]);
+          if (anime) { renderDetail(anime); openPage("detail"); loadAnimeDetails(anime); return; }
+          history.replaceState({}, "", "#home");
+        }
+        if (route === "favorites") {
+          openPage("favorites");
+          renderFavorites();
+          window.scrollTo({top:0,behavior:"smooth"});
+          return;
+        }
+        openPage("home");
+        if (["popular","latest","trending","genres"].includes(route)) {
+          requestAnimationFrame(() => document.getElementById(route)?.scrollIntoView({behavior:"smooth",block:"start"}));
+        } else if (route === "home") window.scrollTo({top:0,behavior:"smooth"});
+      }
+      document.addEventListener("click", event => {
+        const favorite = event.target.closest("[data-favorite]");
+        if (favorite) {
+          event.preventDefault();
+          event.stopPropagation();
+          const id = Number(favorite.dataset.favorite);
+          if (state.favorites.has(id)) { state.favorites.delete(id); showToast("Removed from your favorites."); }
+          else { state.favorites.add(id); showToast("Added to your favorites."); }
+          saveFavorites();
+          renderCatalog();
+          if (location.hash === "#favorites") renderFavorites();
+          if (location.hash.startsWith("#anime/")) {
+            const anime = findAnime(id);
+            if (anime) renderDetail(anime);
+          }
+          return;
+        }
+        const genre = event.target.closest("[data-genre]");
+        if (genre) {
+          state.activeGenre = genre.dataset.genre;
+          renderCatalog();
+          $("#popular").scrollIntoView({behavior:"smooth",block:"start"});
+          return;
+        }
+        const card = event.target.closest("[data-open]");
+        if (card) openDetail(card.dataset.open);
+      });
+      document.addEventListener("keydown", event => {
+        if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-open]")) {
+          event.preventDefault();
+          openDetail(event.target.dataset.open);
+        }
+        if (event.key === "Escape") $("#navLinks").classList.remove("open");
+      });
+      $("#searchInput").addEventListener("input", event => {
+        state.query = event.target.value.trim();
+        renderCatalog();
+        if (state.query && location.hash !== "#home") history.replaceState({}, "", "#home");
+        if (state.query) openPage("home");
+      });
+      $("#sortSelect").addEventListener("change", event => {
+        state.sort = event.target.value;
+        renderCatalog();
+        if (state.sort === "rating") loadTopRated();
+      });
+      $("#favoritesNav").addEventListener("click", () => { location.hash = "favorites"; navigateFromHash(); });
+      $("#hero").addEventListener("click", event => {
+        const stepButton = event.target.closest("[data-hero-step]");
+        if (stepButton) {
+          moveFeatured(Number(stepButton.dataset.heroStep));
+          return;
+        }
+        const indicator = event.target.closest("[data-featured-index]");
+        if (indicator) {
+          const anime = featuredAnime()[Number(indicator.dataset.featuredIndex)];
+          if (anime) setHero(anime);
+        }
+      });
+      let heroTouchStart = null;
+      $("#hero").addEventListener("touchstart", event => {
+        const touch = event.changedTouches[0];
+        heroTouchStart = { x: touch.clientX, y: touch.clientY };
+      }, { passive: true });
+      $("#hero").addEventListener("touchend", event => {
+        if (!heroTouchStart) return;
+        const touch = event.changedTouches[0];
+        const deltaX = touch.clientX - heroTouchStart.x;
+        const deltaY = touch.clientY - heroTouchStart.y;
+        heroTouchStart = null;
+        if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) moveFeatured(deltaX < 0 ? 1 : -1);
+      }, { passive: true });
+      $("#hero").addEventListener("keydown", event => {
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          moveFeatured(event.key === "ArrowRight" ? 1 : -1);
+        }
+      });
+      $("#menuButton").addEventListener("click", () => {
+        const isOpen = $("#navLinks").classList.toggle("open");
+        $("#menuButton").setAttribute("aria-expanded", String(isOpen));
+      });
+      $("#navLinks").addEventListener("click", event => {
+        if (event.target.closest("a")) {
+          $("#navLinks").classList.remove("open");
+          $("#menuButton").setAttribute("aria-expanded", "false");
+        }
+      });
+      $("#retryApi").addEventListener("click", loadCatalog);
+      window.addEventListener("popstate", navigateFromHash);
+      window.addEventListener("hashchange", navigateFromHash);
+      updateFavoriteCount();
+      renderCatalog();
+      if (state.anime[3]) setHero(state.anime[3]);
+      if (location.hash) navigateFromHash();
+      loadCatalog();
+    })();
+  </script>
+</body>
+</html>
